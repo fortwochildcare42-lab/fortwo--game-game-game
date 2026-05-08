@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕹️ Let's Go to the Game Center! | ゲームセンターで遊ぼう！</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-purple: #9B59B6;
+    --neon-blue:   #3498DB;
+    --neon-pink:   #E91E8C;
+    --neon-yellow: #F1C40F;
+    --neon-green:  #2ECC71;
+    --neon-orange: #E67E22;
+    --dark-bg:     #0D0D1A;
+    --dark-card:   #1A1A2E;
+    --dark-card2:  #16213E;
+    --text-light:  #ECF0F1;
+    --text-muted:  #95A5A6;
+    --radius:      16px;
+    --shadow:      0 8px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark-bg);
+    color: var(--text-light);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #top-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(13,13,26,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--neon-purple);
+    padding: 8px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  #top-bar .title-top {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    color: var(--neon-yellow);
+    white-space: nowrap;
+    text-shadow: 0 0 10px var(--neon-yellow);
+  }
+  #progress-bar-wrap {
+    flex: 1; height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px; overflow: hidden;
+  }
+  #progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  #slide-counter { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+  #badge-bar {
+    position: fixed; top: 48px; left: 0; right: 0; z-index: 999;
+    background: rgba(13,13,26,0.9);
+    border-bottom: 1px solid rgba(155,89,182,0.3);
+    padding: 6px 16px;
+    display: flex; gap: 8px; align-items: center; overflow-x: auto;
+  }
+  .badge-slot {
+    font-size: 1.4rem; opacity: 0.25;
+    transition: opacity 0.4s, transform 0.4s;
+    cursor: default;
+  }
+  .badge-slot.earned { opacity: 1; transform: scale(1.2); }
+  #main-container {
+    margin-top: 88px;
+    max-width: 900px;
+    margin-left: auto; margin-right: auto;
+    padding: 20px 16px 120px;
+  }
+  .slide { display: none; animation: fadeSlide 0.4s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card {
+    background: var(--dark-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(155,89,182,0.2);
+    margin-bottom: 20px;
+  }
+  .hero {
+    position: relative; border-radius: var(--radius);
+    overflow: hidden; min-height: 320px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; margin-bottom: 20px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0D0D1A 0%, #1A0A2E 50%, #0A0A1A 100%);
+  }
+  .hero-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0.35;
+  }
+  .hero-content { position: relative; z-index: 1; padding: 32px; }
+  .hero-emoji { font-size: 3.5rem; margin-bottom: 12px; display: block; }
+  .hero-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    color: var(--neon-yellow);
+    text-shadow: 0 0 20px var(--neon-yellow), 0 0 40px var(--neon-orange);
+    line-height: 1.6; margin-bottom: 8px;
+  }
+  .hero-sub { font-size: 1.1rem; color: var(--neon-pink); font-weight: 800; }
+  .slide-photo-wrap {
+    width: 100%; border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 20px; max-height: 280px;
+    background: var(--dark-card2);
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(155,89,182,0.3);
+  }
+  .slide-photo { width: 100%; height: 280px; object-fit: cover; display: block; }
+  .slide-photo-fallback { font-size: 5rem; padding: 40px; }
+  .sec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .sec-icon { font-size: 2rem; }
+  .sec-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: clamp(0.65rem, 2vw, 0.85rem);
+    color: var(--neon-yellow);
+    text-shadow: 0 0 10px var(--neon-yellow); line-height: 1.6;
+  }
+  .sec-subtitle { font-size: 1rem; color: var(--text-muted); margin-top: 4px; }
+  .tag {
+    display: inline-block; padding: 4px 12px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 800; margin: 3px;
+  }
+  .tag-purple { background: rgba(155,89,182,0.25); color: #CE93D8; border: 1px solid rgba(155,89,182,0.5); }
+  .tag-blue   { background: rgba(52,152,219,0.25);  color: #90CAF9; border: 1px solid rgba(52,152,219,0.5); }
+  .tag-pink   { background: rgba(233,30,140,0.2);   color: #F48FB1; border: 1px solid rgba(233,30,140,0.4); }
+  .tag-yellow { background: rgba(241,196,15,0.2);   color: #FFF176; border: 1px solid rgba(241,196,15,0.4); }
+  .tag-green  { background: rgba(46,204,113,0.2);   color: #A5D6A7; border: 1px solid rgba(46,204,113,0.4); }
+  .vocab-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px; margin-top: 12px;
+  }
+  .vocab-card {
+    background: var(--dark-card2); border-radius: 12px; padding: 14px 16px;
+    border: 2px solid transparent; cursor: pointer; transition: all 0.25s; text-align: center;
+  }
+  .vocab-card:hover, .vocab-card.active {
+    border-color: var(--neon-purple); transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(155,89,182,0.3);
+  }
+  .vocab-emoji { font-size: 2.2rem; margin-bottom: 6px; }
+  .vocab-en { font-size: 0.95rem; font-weight: 800; color: var(--neon-yellow); }
+  .vocab-ja { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+  .listen-list { display: flex; flex-direction: column; gap: 10px; }
+  .listen-item {
+    background: var(--dark-card2); border-radius: 12px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; border: 2px solid transparent; transition: all 0.25s;
+  }
+  .listen-item:hover { border-color: var(--neon-blue); }
+  .listen-item.played { border-color: var(--neon-green); }
+  .listen-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .listen-en { font-size: 1rem; font-weight: 800; color: var(--text-light); }
+  .listen-ja { font-size: 0.8rem; color: var(--text-muted); }
+  .listen-check { margin-left: auto; font-size: 1.3rem; opacity: 0; transition: opacity 0.3s; }
+  .listen-item.played .listen-check { opacity: 1; }
+  #listen-badge-msg { margin-top: 12px; text-align: center; font-weight: 800; color: var(--neon-green); min-height: 24px; }
+  .phrase-grid { display: flex; flex-direction: column; gap: 10px; }
+  .phrase-card {
+    background: var(--dark-card2); border-radius: 12px; padding: 16px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    cursor: pointer; border: 2px solid transparent; transition: all 0.25s;
+  }
+  .phrase-card:hover { border-color: var(--neon-pink); transform: translateX(4px); }
+  .phrase-en { font-size: 1rem; font-weight: 800; color: var(--neon-yellow); flex: 1 1 200px; }
+  .phrase-ja { font-size: 0.82rem; color: var(--text-muted); flex: 1 1 140px; }
+  .phrase-note { font-size: 0.72rem; color: var(--neon-pink); flex: 1 1 100%; }
+  .typing-area { display: flex; flex-direction: column; gap: 16px; }
+  .typing-q {
+    background: var(--dark-card2); border-radius: 12px; padding: 18px;
+    border: 2px solid rgba(155,89,182,0.2);
+  }
+  .typing-q-text { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; }
+  .typing-q-text strong { color: var(--neon-yellow); }
+  .typing-input {
+    width: 100%; padding: 10px 14px; border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.3); color: var(--text-light);
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+    outline: none; transition: border-color 0.25s;
+  }
+  .typing-input:focus { border-color: var(--neon-purple); }
+  .typing-input.correct { border-color: var(--neon-green); background: rgba(46,204,113,0.1); }
+  .typing-input.wrong   { border-color: var(--neon-pink);  background: rgba(233,30,140,0.1); }
+  .typing-feedback { font-size: 0.82rem; margin-top: 6px; min-height: 20px; font-weight: 700; }
+  .typing-answer-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text-muted); padding: 4px 12px; border-radius: 8px;
+    font-size: 0.72rem; cursor: pointer; margin-top: 6px; transition: all 0.2s;
+  }
+  .typing-answer-btn:hover { background: rgba(255,255,255,0.15); color: var(--text-light); }
+  #typing-score { text-align: center; font-weight: 800; font-size: 1rem; color: var(--neon-green); margin-top: 10px; }
+  #match-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-top: 12px;
+  }
+  .match-card {
+    aspect-ratio: 1; border-radius: 10px;
+    background: var(--dark-card2); border: 2px solid rgba(155,89,182,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(1rem, 3.5vw, 1.6rem); cursor: pointer;
+    transition: all 0.3s; user-select: none; position: relative; overflow: hidden;
+  }
+  .match-card::before {
+    content: '?'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; color: var(--neon-purple);
+    font-family: 'Press Start 2P', cursive;
+    background: var(--dark-card2); transition: opacity 0.3s;
+  }
+  .match-card.flipped::before, .match-card.matched::before { opacity: 0; }
+  .match-card.flipped { border-color: var(--neon-blue); background: rgba(52,152,219,0.15); }
+  .match-card.matched { border-color: var(--neon-green); background: rgba(46,204,113,0.15); cursor: default; }
+  #match-status { text-align: center; margin-top: 12px; font-weight: 800; color: var(--text-muted); }
+  .rp-scene {
+    background: var(--dark-card2); border-radius: 12px; padding: 16px 18px;
+    margin-bottom: 12px; border: 2px solid rgba(155,89,182,0.2);
+  }
+  .rp-scene-title {
+    font-size: 0.78rem; color: var(--neon-pink); font-weight: 800;
+    margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .rp-line {
+    display: flex; gap: 10px; margin-bottom: 8px;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .rp-line:hover { transform: translateX(4px); }
+  .rp-speaker { font-size: 1.3rem; flex-shrink: 0; width: 36px; text-align: center; }
+  .rp-bubble { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 12px; flex: 1; }
+  .rp-en { font-size: 0.9rem; font-weight: 800; color: var(--text-light); }
+  .rp-ja { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+  .wai-card {
+    background: var(--dark-card2); border-radius: 14px; padding: 24px;
+    text-align: center; border: 2px solid rgba(241,196,15,0.3); margin-bottom: 16px;
+  }
+  .wai-clues { list-style: none; margin: 16px 0; }
+  .wai-clues li {
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.95rem;
+  }
+  .wai-clues li:last-child { border-bottom: none; }
+  .wai-btn {
+    background: var(--neon-purple); color: #fff; border: none; border-radius: 10px;
+    padding: 10px 24px; font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+    font-weight: 800; cursor: pointer; margin: 6px; transition: all 0.25s;
+  }
+  .wai-btn:hover { background: #8E44AD; transform: translateY(-2px); }
+  .wai-answer { font-size: 1.3rem; font-weight: 900; color: var(--neon-yellow); margin-top: 12px; min-height: 30px; }
+  .scramble-area { display: flex; flex-direction: column; gap: 14px; }
+  .scramble-item {
+    background: var(--dark-card2); border-radius: 12px; padding: 16px;
+    border: 2px solid rgba(155,89,182,0.2);
+  }
+  .scramble-word {
+    font-family: 'Press Start 2P', cursive;
+    font-size: clamp(0.65rem, 2vw, 0.9rem);
+    color: var(--neon-blue); letter-spacing: 4px; margin-bottom: 8px;
+  }
+  .scramble-hint { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; }
+  .scramble-input {
+    width: 100%; padding: 8px 12px; border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.3); color: var(--text-light);
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+    outline: none; transition: border-color 0.25s;
+  }
+  .scramble-input:focus { border-color: var(--neon-blue); }
+  .scramble-input.correct { border-color: var(--neon-green); }
+  .scramble-input.wrong   { border-color: var(--neon-pink); }
+  .scramble-fb { font-size: 0.8rem; margin-top: 5px; font-weight: 700; min-height: 18px; }
+  .scramble-show-btn {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+    color: var(--text-muted); padding: 3px 10px; border-radius: 6px;
+    font-size: 0.7rem; cursor: pointer; margin-top: 5px; transition: all 0.2s;
+  }
+  .scramble-show-btn:hover { background: rgba(255,255,255,0.14); color: var(--text-light); }
+  #scramble-score { text-align: center; font-weight: 800; font-size: 1rem; color: var(--neon-green); margin-top: 10px; }
+  #slot-machine {
+    background: linear-gradient(135deg, #1A0A2E, #0A1020);
+    border-radius: 20px; padding: 28px; text-align: center;
+    border: 3px solid var(--neon-purple);
+    box-shadow: 0 0 30px rgba(155,89,182,0.4);
+    max-width: 420px; margin: 0 auto;
+  }
+  .slot-title {
+    font-family: 'Press Start 2P', cursive; font-size: 0.7rem;
+    color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow); margin-bottom: 16px;
+  }
+  .slot-reels { display: flex; gap: 12px; justify-content: center; margin: 16px 0; }
+  .slot-reel {
+    width: 72px; height: 72px; background: rgba(0,0,0,0.5);
+    border: 2px solid var(--neon-blue); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; transition: all 0.1s;
+  }
+  .slot-reel.spinning { animation: spinReel 0.15s infinite; border-color: var(--neon-pink); }
+  @keyframes spinReel {
+    0%  { transform: translateY(-4px); }
+    50% { transform: translateY(4px); }
+    100%{ transform: translateY(-4px); }
+  }
+  #slot-result { min-height: 56px; font-size: 1rem; font-weight: 800; color: var(--neon-yellow); margin: 10px 0; line-height: 1.5; }
+  #slot-btn {
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+    color: #fff; border: none; border-radius: 12px; padding: 12px 32px;
+    font-family: 'Press Start 2P', cursive; font-size: 0.65rem; cursor: pointer;
+    transition: all 0.25s; box-shadow: 0 4px 16px rgba(155,89,182,0.4);
+  }
+  #slot-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(155,89,182,0.5); }
+  #slot-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  #slot-score-display { font-size: 0.85rem; color: var(--text-muted); margin-top: 10px; }
+  #quick-tap-area {
+    background: linear-gradient(135deg, #0A0A1A, #1A0A2E);
+    border-radius: 20px; padding: 28px; text-align: center;
+    border: 3px solid var(--neon-green);
+    box-shadow: 0 0 30px rgba(46,204,113,0.3);
+    max-width: 460px; margin: 0 auto;
+  }
+  .qt-title {
+    font-family: 'Press Start 2P', cursive; font-size: 0.65rem;
+    color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); margin-bottom: 6px;
+  }
+  .qt-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; }
+  #qt-timer-bar-wrap {
+    width: 100%; height: 10px; background: rgba(255,255,255,0.1);
+    border-radius: 5px; overflow: hidden; margin-bottom: 12px;
+  }
+  #qt-timer-bar { height: 100%; width: 100%; background: var(--neon-green); border-radius: 5px; }
+  #qt-score-display { font-size: 1rem; font-weight: 800; color: var(--neon-yellow); margin-bottom: 12px; }
+  #qt-message { font-size: 0.85rem; color: var(--text-muted); min-height: 22px; margin-bottom: 14px; }
+  #qt-start-btn {
+    background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+    color: #fff; border: none; border-radius: 12px; padding: 12px 28px;
+    font-family: 'Press Start 2P', cursive; font-size: 0.6rem; cursor: pointer;
+    transition: all 0.25s; box-shadow: 0 4px 16px rgba(46,204,113,0.4);
+  }
+  #qt-start-btn:hover { transform: translateY(-3px); }
+  .sum-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+  .sum-card {
+    background: var(--dark-card2); border-radius: 10px; padding: 12px 14px;
+    border-left: 4px solid var(--neon-purple); cursor: pointer; transition: all 0.2s;
+  }
+  .sum-card:hover { transform: translateX(4px); }
+  .sum-en { font-size: 0.88rem; font-weight: 800; color: var(--neon-yellow); }
+  .sum-ja { font-size: 0.75rem; color: var(--text-muted); }
+  #nav-dots {
+    position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 900;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); transition: all 0.3s; cursor: pointer;
+  }
+  .nav-dot.active { background: var(--neon-purple); transform: scale(1.4); }
+  #nav-btns {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; z-index: 900;
+  }
+  .nav-btn {
+    background: rgba(26,26,46,0.95); border: 2px solid var(--neon-purple);
+    color: var(--text-light); padding: 10px 24px; border-radius: 12px;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 800;
+    cursor: pointer; transition: all 0.25s; backdrop-filter: blur(8px);
+  }
+  .nav-btn:hover { background: rgba(155,89,182,0.3); transform: translateY(-2px); }
+  #script-toggle {
+    position: fixed; right: 12px; bottom: 16px; z-index: 1001;
+    background: var(--neon-orange); border: none; border-radius: 50%;
+    width: 44px; height: 44px; font-size: 1.2rem; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4); transition: all 0.25s;
+  }
+  #script-toggle:hover { transform: scale(1.1); }
+  #script-panel {
+    display: none; position: fixed; right: 0; bottom: 0; top: 0;
+    width: min(360px, 95vw); background: rgba(10,10,20,0.97);
+    border-left: 2px solid var(--neon-orange); z-index: 1002;
+    overflow-y: auto; padding: 60px 20px 20px; backdrop-filter: blur(12px);
+  }
+  #script-panel.open { display: block; }
+  #script-close { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--text-light); font-size: 1.4rem; cursor: pointer; }
+  .script-item { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .script-slide-num { font-size: 0.7rem; color: var(--neon-orange); font-weight: 800; margin-bottom: 4px; }
+  .script-text { font-size: 0.85rem; line-height: 1.7; color: var(--text-muted); }
+  #confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .confetti-piece {
+    position: absolute; width: 10px; height: 10px; border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .info-box {
+    background: rgba(52,152,219,0.1); border: 1px solid rgba(52,152,219,0.3);
+    border-radius: 10px; padding: 14px 16px; font-size: 0.85rem; color: #90CAF9; margin-bottom: 14px;
+  }
+  .warn-box {
+    background: rgba(241,196,15,0.1); border: 1px solid rgba(241,196,15,0.3);
+    border-radius: 10px; padding: 14px 16px; font-size: 0.85rem; color: #FFF176; margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    #match-grid { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .match-card { font-size: 1rem; }
+    .vocab-grid { grid-template-columns: repeat(2, 1fr); }
+    #top-bar .title-top { display: none; }
+    .card { padding: 18px; }
+    .hero-title { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="confetti-container"></div>
+
+<div id="top-bar">
+  <span class="title-top">🕹️ GAME CENTER</span>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <span id="slide-counter">1 / 16</span>
+</div>
+
+<div id="badge-bar">
+  <span class="badge-slot" id="badge-0" title="聴いたね！">🎧</span>
+  <span class="badge-slot" id="badge-1" title="タイピング名人！">⌨️</span>
+  <span class="badge-slot" id="badge-2" title="記憶力天才！">🧠</span>
+  <span class="badge-slot" id="badge-3" title="会話上手！">🎭</span>
+  <span class="badge-slot" id="badge-4" title="スクランブル達人！">🔤</span>
+  <span class="badge-slot" id="badge-5" title="スロット王！">🎰</span>
+  <span class="badge-slot" id="badge-6" title="スピード王！">⚡</span>
+</div>
+
+<div id="main-container">
+
+<!-- S1 -->
+<div class="slide active" id="slide-1">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <img class="hero-img" src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80" alt="Arcade" onerror="this.style.display='none'">
+    <div class="hero-content">
+      <span class="hero-emoji">🕹️</span>
+      <div class="hero-title">Let's Go to the<br>Game Center!</div>
+      <div class="hero-sub">ゲームセンターで遊ぼう！</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="info-box">
+      🎯 今日のゴール／Today's Goal<br>
+      ゲームセンターで使う英語フレーズを学ぼう！<br>
+      <span style="color:var(--neon-yellow)">Let's learn English phrases at the game center!</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+      <span class="tag tag-purple">🎧 Listen &amp; Repeat</span>
+      <span class="tag tag-blue">⌨️ Typing Challenge</span>
+      <span class="tag tag-pink">🧠 Memory Match</span>
+      <span class="tag tag-yellow">🎭 Role Play</span>
+      <span class="tag tag-green">🔤 Word Scramble</span>
+      <span class="tag tag-purple">🎰 Slot Spin</span>
+      <span class="tag tag-blue">⚡ Quick Tap</span>
+    </div>
+  </div>
+</div>
+
+<!-- S2 -->
+<div class="slide" id="slide-2">
+  <div class="slide-photo-wrap">
+    <img id="img-s2" class="slide-photo"
+      src="https://images.unsplash.com/photo-1566694271453-390536dd1f0d?w=1200&q=80"
+      alt="Arcade interior"
+      onerror="this.outerHTML='<div class=&quot;slide-photo-fallback&quot;>🕹️🎮</div>'">
+  </div>
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🏢</span>
+      <div><div class="sec-title">What is a Game Center?</div><div class="sec-subtitle">ゲームセンターってなに？</div></div>
+    </div>
+    <div class="info-box">
+      A <strong style="color:var(--neon-yellow)">game center</strong> is an amusement arcade in Japan.<br>
+      You can play many kinds of games!<br>
+      <span style="color:var(--neon-pink)">たくさんのゲームで遊べる場所だよ！</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+      <div class="vocab-card"><div class="vocab-emoji">🕹️</div><div class="vocab-en">game center</div><div class="vocab-ja">ゲームセンター</div></div>
+      <div class="vocab-card"><div class="vocab-emoji">🏙️</div><div class="vocab-en">arcade</div><div class="vocab-ja">アーケード</div></div>
+      <div class="vocab-card"><div class="vocab-emoji">🎮</div><div class="vocab-en">machine</div><div class="vocab-ja">ゲーム機</div></div>
+      <div class="vocab-card"><div class="vocab-emoji">🎫</div><div class="vocab-en">token / coin</div><div class="vocab-ja">メダル・コイン</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="slide" id="slide-3">
+  <div class="slide-photo-wrap">
+    <img id="img-s3" class="slide-photo"
+      src="https://images.unsplash.com/photo-1569017388730-020b5f80a004?w=1200&q=80"
+      alt="Claw machines"
+      onerror="this.outerHTML='<div class=&quot;slide-photo-fallback&quot;>🪝🧸</div>'">
+  </div>
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🎮</span>
+      <div><div class="sec-title">Types of Games</div><div class="sec-subtitle">どんなゲームがあるの？</div></div>
+    </div>
+    <div class="vocab-grid">
+      <div class="vocab-card" onclick="speak('claw machine')"><div class="vocab-emoji">🪝</div><div class="vocab-en">claw machine</div><div class="vocab-ja">UFOキャッチャー</div></div>
+      <div class="vocab-card" onclick="speak('rhythm game')"><div class="vocab-emoji">🥁</div><div class="vocab-en">rhythm game</div><div class="vocab-ja">リズムゲーム</div></div>
+      <div class="vocab-card" onclick="speak('racing game')"><div class="vocab-emoji">🏎️</div><div class="vocab-en">racing game</div><div class="vocab-ja">レースゲーム</div></div>
+      <div class="vocab-card" onclick="speak('fighting game')"><div class="vocab-emoji">🥊</div><div class="vocab-en">fighting game</div><div class="vocab-ja">格闘ゲーム</div></div>
+      <div class="vocab-card" onclick="speak('medal game')"><div class="vocab-emoji">🎰</div><div class="vocab-en">medal game</div><div class="vocab-ja">メダルゲーム</div></div>
+      <div class="vocab-card" onclick="speak('photo booth')"><div class="vocab-emoji">📷</div><div class="vocab-en">photo booth</div><div class="vocab-ja">プリクラ</div></div>
+      <div class="vocab-card" onclick="speak('shooting game')"><div class="vocab-emoji">🎯</div><div class="vocab-en">shooting game</div><div class="vocab-ja">シューティングゲーム</div></div>
+      <div class="vocab-card" onclick="speak('prize ticket')"><div class="vocab-emoji">🎫</div><div class="vocab-en">prize ticket</div><div class="vocab-ja">チケット・景品</div></div>
+    </div>
+    <div class="warn-box" style="margin-top:14px;">💡 タップすると発音が聞けるよ！ / Tap a card to hear the English pronunciation!</div>
+  </div>
+</div>
+
+<!-- S4 -->
+<div class="slide" id="slide-4">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">📚</span>
+      <div><div class="sec-title">Key Vocabulary</div><div class="sec-subtitle">大切な単語</div></div>
+    </div>
+    <div class="vocab-grid" id="vocab-grid-4"></div>
+  </div>
+</div>
+
+<!-- S5 -->
+<div class="slide" id="slide-5">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🎧</span>
+      <div><div class="sec-title">Listen &amp; Repeat</div><div class="sec-subtitle">聴いてリピートしよう！タップで発音♪</div></div>
+    </div>
+    <div class="listen-list" id="listen-list"></div>
+    <div id="listen-badge-msg"></div>
+  </div>
+</div>
+
+<!-- S6 -->
+<div class="slide" id="slide-6">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">💬</span>
+      <div><div class="sec-title">Key Phrases</div><div class="sec-subtitle">よく使うフレーズ・タップで発音♪</div></div>
+    </div>
+    <div class="phrase-grid" id="phrase-grid"></div>
+  </div>
+</div>
+
+<!-- S7 -->
+<div class="slide" id="slide-7">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">⌨️</span>
+      <div><div class="sec-title">Typing Challenge</div><div class="sec-subtitle">英語でタイピングしてみよう！</div></div>
+    </div>
+    <div class="typing-area" id="typing-area"></div>
+    <div id="typing-score"></div>
+  </div>
+</div>
+
+<!-- S8 -->
+<div class="slide" id="slide-8">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🧠</span>
+      <div><div class="sec-title">Memory Match</div><div class="sec-subtitle">カードをめくってペアを見つけよう！</div></div>
+    </div>
+    <div id="match-grid"></div>
+    <div id="match-status">Find all 8 pairs! / 8ペアを見つけよう！</div>
+  </div>
+</div>
+
+<!-- S9 -->
+<div class="slide" id="slide-9">
+  <div class="slide-photo-wrap" style="max-height:180px;">
+    <img class="slide-photo" style="height:180px;"
+      src="https://images.unsplash.com/photo-1559163499-413811fb2344?w=1000&q=80"
+      alt="Arcade machines"
+      onerror="this.outerHTML='<div class=&quot;slide-photo-fallback&quot;>🪝🎮</div>'">
+  </div>
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🎭</span>
+      <div><div class="sec-title">Role Play</div><div class="sec-subtitle">UFOキャッチャー場面 / At the Claw Machine</div></div>
+    </div>
+    <div id="rp-scenes"></div>
+    <div class="info-box">💡 タップで発音♪ / Tap any line to hear it!</div>
+  </div>
+</div>
+
+<!-- S10 -->
+<div class="slide" id="slide-10">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🎭</span>
+      <div><div class="sec-title">Role Play</div><div class="sec-subtitle">メダル・コインを買う場面 / Buying Tokens</div></div>
+    </div>
+    <div id="rp-scenes-2"></div>
+    <div class="info-box">💡 タップで発音♪ / Tap any line to hear it!</div>
+  </div>
+</div>
+
+<!-- S11 -->
+<div class="slide" id="slide-11">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">❓</span>
+      <div><div class="sec-title">Who Am I?</div><div class="sec-subtitle">どのゲームのことかな？</div></div>
+    </div>
+    <div id="wai-container"></div>
+  </div>
+</div>
+
+<!-- S12 -->
+<div class="slide" id="slide-12">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🎰</span>
+      <div><div class="sec-title">Slot Spin!</div><div class="sec-subtitle">スロットを回して英語で値段を言おう！</div></div>
+    </div>
+    <div id="slot-machine">
+      <div class="slot-title">🎰 TOKEN SLOT 🎰</div>
+      <div class="slot-reels">
+        <div class="slot-reel" id="reel-0">💰</div>
+        <div class="slot-reel" id="reel-1">🎫</div>
+        <div class="slot-reel" id="reel-2">🪙</div>
+      </div>
+      <div id="slot-result">Press SPIN to get a price!<br>スピンしてお値段を出そう！</div>
+      <button id="slot-btn" onclick="spinSlot()">🎰 SPIN!</button>
+      <div id="slot-score-display">Spins: 0 / 5</div>
+    </div>
+  </div>
+</div>
+
+<!-- S13 -->
+<div class="slide" id="slide-13">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">🔤</span>
+      <div><div class="sec-title">Word Scramble</div><div class="sec-subtitle">バラバラ文字を並び替えよう！</div></div>
+    </div>
+    <div class="scramble-area" id="scramble-area"></div>
+    <div id="scramble-score"></div>
+  </div>
+</div>
+
+<!-- S14 -->
+<div class="slide" id="slide-14">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">⚡</span>
+      <div><div class="sec-title">Bonus Game!</div><div class="sec-subtitle">クイックタップ！スピードバトル！</div></div>
+    </div>
+    <div id="quick-tap-area">
+      <div class="qt-title">⚡ QUICK TAP ⚡</div>
+      <div class="qt-sub">英語のお題が出たら、正しい絵文字を素早くタップ！<br>Tap the correct emoji when the English word appears!</div>
+      <div id="qt-question" style="font-size:1.1rem;font-weight:800;color:var(--neon-yellow);margin-bottom:14px;min-height:28px;"></div>
+      <div id="qt-choices" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;"></div>
+      <div id="qt-timer-bar-wrap"><div id="qt-timer-bar"></div></div>
+      <div id="qt-score-display">Score: 0</div>
+      <div id="qt-message">Press START to play! / スタートを押してね！</div>
+      <button id="qt-start-btn" onclick="startQuickTap()">▶ START</button>
+    </div>
+  </div>
+</div>
+
+<!-- S15 -->
+<div class="slide" id="slide-15">
+  <div class="card">
+    <div class="sec-header">
+      <span class="sec-icon">✅</span>
+      <div><div class="sec-title">Answers &amp; Review</div><div class="sec-subtitle">答え合わせ・まとめ</div></div>
+    </div>
+    <div id="answers-area"></div>
+  </div>
+</div>
+
+<!-- S16 -->
+<div class="slide" id="slide-16">
+  <div class="card" style="text-align:center;">
+    <div style="font-size:3rem;margin-bottom:12px;">🎊</div>
+    <div class="sec-title" style="text-align:center;margin-bottom:8px;">Today's Summary!</div>
+    <div style="color:var(--text-muted);margin-bottom:20px;">今日学んだ言葉 / Words you learned today</div>
+    <div class="sum-grid" id="sum-grid"></div>
+    <div style="margin-top:24px;">
+      <div style="font-size:1.5rem;margin-bottom:8px;">🏆</div>
+      <div id="final-badge-count" style="font-size:1rem;font-weight:800;color:var(--neon-yellow);"></div>
+      <div style="font-size:0.85rem;color:var(--text-muted);margin-top:6px;">
+        Great job today! またゲームセンターに行ったら英語を使ってみよう！<br>
+        Try using English next time you visit a game center!
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="nav-dots"></div>
+<div id="nav-btns">
+  <button class="nav-btn" onclick="navigate(-1)">◀ Back</button>
+  <button class="nav-btn" onclick="navigate(1)">Next ▶</button>
+</div>
+<button id="script-toggle" onclick="toggleScript()" title="Teacher Script">📋</button>
+<div id="script-panel">
+  <button id="script-close" onclick="toggleScript()">✕</button>
+  <div id="script-content"></div>
+</div>
+
+<script>
+"use strict";
+
+const TOTAL_SLIDES = 16;
+
+const VOCAB = [
+  { emoji:'🪝', en:'claw machine',   ja:'UFOキャッチャー' },
+  { emoji:'🥁', en:'rhythm game',    ja:'リズムゲーム' },
+  { emoji:'🏎️', en:'racing game',    ja:'レースゲーム' },
+  { emoji:'🎰', en:'medal game',     ja:'メダルゲーム' },
+  { emoji:'📷', en:'photo booth',    ja:'プリクラ' },
+  { emoji:'🎯', en:'shooting game',  ja:'シューティングゲーム' },
+  { emoji:'🎫', en:'prize / ticket', ja:'景品・チケット' },
+  { emoji:'🪙', en:'token / coin',   ja:'メダル・コイン' },
+];
+
+const LISTEN_ITEMS = [
+  { emoji:'🕹️', en:"Let's play a game!",              ja:'ゲームをしよう！' },
+  { emoji:'🪝', en:'I want to try the claw machine.',  ja:'UFOキャッチャーをやってみたい。' },
+  { emoji:'🏆', en:'I got a prize!',                   ja:'景品ゲットした！' },
+  { emoji:'🎫', en:'Can I have some tokens, please?',  ja:'メダルをください。' },
+  { emoji:'📷', en:"Let's take a photo in the booth!", ja:'プリクラを撮ろう！' },
+  { emoji:'🥁', en:'This rhythm game is so fun!',      ja:'このリズムゲーム、超楽しい！' },
+];
+
+const PHRASES = [
+  { en:'How much is it?',          ja:'いくらですか？',                 note:'値段を聞くとき' },
+  { en:'Can I try this game?',     ja:'このゲームをやってもいいですか？',  note:'挑戦したいとき' },
+  { en:'I got it! / I missed it.', ja:'取れた！／取れなかった。',          note:'UFOキャッチャーで' },
+  { en:'One more time, please.',   ja:'もう一回お願いします。',            note:'再チャレンジ' },
+  { en:'Which game do you like?',  ja:'どのゲームが好き？',               note:'友達への質問' },
+  { en:'My high score is ___.', ja:'ハイスコアは___だよ。',               note:'スコアを言う' },
+  { en:"Let's take a purikura!",   ja:'プリクラを撮ろう！',               note:'プリクラに誘うとき' },
+];
+
+const TYPING_QS = [
+  { q:'UFOキャッチャーを英語で言うと？', a:'claw machine',  hint:'c___ m______' },
+  { q:'プリクラを英語で言うと？',        a:'photo booth',   hint:'p____ b____' },
+  { q:'景品を英語で言うと？',           a:'prize',         hint:'p____' },
+  { q:'「もう一回！」を英語で？',        a:'one more time', hint:'o__ m___ t___' },
+  { q:'リズムゲームを英語で？',         a:'rhythm game',   hint:'r_____ g___' },
+  { q:'メダルゲームを英語で？',         a:'medal game',    hint:'m____ g___' },
+];
+
+const RP_SCENES_1 = [
+  { title:'Scene 1: At the Claw Machine / UFOキャッチャーで', lines:[
+    { sp:'👦', en:'Wow, I want that stuffed animal!', ja:'あのぬいぐるみが欲しい！' },
+    { sp:'👧', en:'Try the claw machine!',            ja:'UFOキャッチャーでやってみて！' },
+    { sp:'👦', en:'How much is one play?',            ja:'1回いくら？' },
+    { sp:'👧', en:"It's 100 yen.",                   ja:'100円だよ。' },
+    { sp:'👦', en:'I got it! Yes!',                  ja:'取れた！やったー！' },
+  ]},
+];
+
+const RP_SCENES_2 = [
+  { title:'Scene 2: Buying Tokens / メダルを買う', lines:[
+    { sp:'🧑',   en:"Excuse me, I'd like some tokens.", ja:'すみません、メダルをください。' },
+    { sp:'🧑‍💼', en:'How many would you like?',          ja:'何枚ご希望ですか？' },
+    { sp:'🧑',   en:'50 tokens, please.',               ja:'50枚お願いします。' },
+    { sp:'🧑‍💼', en:"That's 500 yen.",                  ja:'500円になります。' },
+    { sp:'🧑',   en:'Thank you very much!',             ja:'ありがとうございます！' },
+  ]},
+  { title:'Scene 3: Photo Booth / プリクラ', lines:[
+    { sp:'👧', en:"Let's take a purikura!",                 ja:'プリクラ撮ろう！' },
+    { sp:'👦', en:'Sure! Which booth looks cool?',          ja:'いいよ！どのブース、かっこいい？' },
+    { sp:'👧', en:"This one! It's 300 yen for two people.", ja:'これ！2人で300円だよ。' },
+    { sp:'👦', en:"Great, let's go in!",                    ja:'いいね、入ろう！' },
+  ]},
+];
+
+const WAI_QUESTIONS = [
+  { clues:['I have a big glass box.','Inside, there are cute stuffed animals.','You use a metal claw to grab prizes.','It costs 100-200 yen per try.'], answer:'🪝 claw machine (UFOキャッチャー)' },
+  { clues:['You stand in front of a screen.','Music plays and arrows appear.','You press buttons or tap pads to the beat.','Famous ones: Taiko no Tatsujin, DDR!'], answer:'🥁 rhythm game (リズムゲーム)' },
+  { clues:['You step inside a small curtained room.','A camera takes your picture.','You can add stickers and decorations.',"In Japanese it's called プリクラ!"], answer:'📷 photo booth (プリクラ)' },
+];
+
+const MATCH_PAIRS = [
+  { a:'🪝', b:'claw machine' },
+  { a:'🥁', b:'rhythm game' },
+  { a:'📷', b:'photo booth' },
+  { a:'🏆', b:'prize' },
+  { a:'🎯', b:'shooting game' },
+  { a:'🪙', b:'token' },
+  { a:'🏎️', b:'racing game' },
+  { a:'🎰', b:'medal game' },
+];
+
+const SCRAMBLE_WORDS = [
+  { word:'claw',    hint:'爪 / クロー' },
+  { word:'prize',   hint:'景品 / プライズ' },
+  { word:'token',   hint:'メダル / トークン' },
+  { word:'booth',   hint:'小部屋 / ブース' },
+  { word:'rhythm',  hint:'リズム' },
+  { word:'medal',   hint:'メダル' },
+  { word:'arcade',  hint:'アーケード' },
+  { word:'machine', hint:'機械 / マシン' },
+  { word:'photo',   hint:'写真 / フォト' },
+  { word:'score',   hint:'スコア・得点' },
+  { word:'play',    hint:'プレイ・遊ぶ' },
+];
+
+const SUM_ITEMS = [
+  { en:'claw machine',    ja:'UFOキャッチャー' },
+  { en:'rhythm game',     ja:'リズムゲーム' },
+  { en:'photo booth',     ja:'プリクラ' },
+  { en:'prize',           ja:'景品' },
+  { en:'token / coin',    ja:'メダル・コイン' },
+  { en:'medal game',      ja:'メダルゲーム' },
+  { en:'How much is it?', ja:'いくらですか？' },
+  { en:'One more time!',  ja:'もう一回！' },
+];
+
+const SLOT_PRICES = [
+  { emoji:'💴', price:100,  en:'one hundred yen',   ja:'ひゃく円' },
+  { emoji:'💴', price:200,  en:'two hundred yen',   ja:'にひゃく円' },
+  { emoji:'💴', price:300,  en:'three hundred yen', ja:'さんびゃく円' },
+  { emoji:'💴', price:500,  en:'five hundred yen',  ja:'ごひゃく円' },
+  { emoji:'💰', price:1000, en:'one thousand yen',  ja:'せん円' },
+];
+
+const SLOT_SYMBOLS = ['🕹️','🎮','🎰','🪝','🥁','🏆','🎫','🪙','🎯','📷'];
+
+const QT_DATA = [
+  { word:'claw machine',  emoji:'🪝', distractors:['🥁','🏎️','📷'] },
+  { word:'rhythm game',   emoji:'🥁', distractors:['🪝','🎰','🎯'] },
+  { word:'photo booth',   emoji:'📷', distractors:['🪝','🥁','🎫'] },
+  { word:'prize',         emoji:'🏆', distractors:['🪙','🎫','🏎️'] },
+  { word:'token',         emoji:'🪙', distractors:['🏆','🎫','🎰'] },
+  { word:'racing game',   emoji:'🏎️', distractors:['🥁','🪝','🎯'] },
+  { word:'medal game',    emoji:'🎰', distractors:['📷','🏆','🪝'] },
+  { word:'shooting game', emoji:'🎯', distractors:['🎰','🏎️','📷'] },
+];
+
+const SCRIPTS = [
+  { slide:1,  text:"Good morning/afternoon everyone! Today we're going to the game center – in English! ゲームセンターで英語を使ってみよう！ First, can anyone tell me – do you like game centers? What's your favorite game?" },
+  { slide:2,  text:"A game center – or arcade – is a very popular place in Japan. You can find them in malls, near train stations, everywhere! Let's look at this photo together. What can you see? What kind of games are there?" },
+  { slide:3,  text:"There are so many types of games! Let's go through each one. I'll say it, you repeat! Claw machine... Rhythm game... Racing game... Medal game... Photo booth... Good! Now tap the cards to hear the pronunciation!" },
+  { slide:4,  text:"Let's review our key vocabulary. Point to each card as I call it out. 'Claw machine!' – where is it? 'Photo booth!' – point to it! Great job. These are the words we'll use today." },
+  { slide:5,  text:"Now let's listen and repeat. I'll play the audio for each phrase. After you hear it, say it out loud! Ready? Let's start with: 'Let's play a game!' – good, your turn! Tap each item to hear it again." },
+  { slide:6,  text:"Here are some super useful phrases for the game center. Can you read along? Let's practice together: 'How much is it?' – very important when you want to play! 'One more time, please.' – who has said this? (laughs)" },
+  { slide:7,  text:"Typing challenge time! Can you type the English word for each Japanese clue? Take your time, think about the spelling. If you get stuck, use the hint button. Let's see how many you can get right!" },
+  { slide:8,  text:"Memory match! Flip the cards and find the matching pairs – one card has the emoji, the other has the English word. Try to remember where each card is. Ready? Go!" },
+  { slide:9,  text:"Role play time! Imagine you're at a claw machine. One person is the player, one person is the friend watching. Let's read the conversation together first, then practice with a partner!" },
+  { slide:10, text:"More role play! This time we're buying tokens at the counter – and then taking a purikura photo. Has anyone been to a purikura booth? What did you do? Let's act it out!" },
+  { slide:11, text:"Who am I? I'll give you clues one by one. After each clue, guess what game I'm describing! Raise your hand when you think you know the answer. Don't shout it out – wait for everyone to think!" },
+  { slide:12, text:"Slot spin! Spin the slot machine and see what price you get. Then say the price out loud in English! For example: 'It's five hundred yen!' Let's practice English numbers together!" },
+  { slide:13, text:"Word scramble! The letters are all mixed up. Can you unscramble them to find the game center vocabulary word? Take 1-2 minutes, then we'll check the answers together!" },
+  { slide:14, text:"Bonus game – Quick Tap! An English word will appear on screen. Tap the correct emoji as fast as you can before the timer runs out! Are you ready? This is a speed challenge!" },
+  { slide:15, text:"Let's check our answers together. Well done everyone! How many did you get right? Don't worry if you made mistakes – that's how we learn! Let's review the tricky ones." },
+  { slide:16, text:"Amazing work today! You learned so many English words for the game center. Next time you go to a game center, try to use English with your friends! Which word will you use first? Great job, everyone! 🎊" },
+];
+
+/* ── STATE ── */
+let currentSlide = 1;
+const badges = new Array(7).fill(false);
+const listenState = {};
+let typingScores = {};
+let matchFlipped = [], matchMatched = 0, matchLock = false;
+let slotDone = 0, slotSpinning = false;
+const slotTotal = 5;
+let scrambleScores = {};
+let waiCurrentClue = [0, 0, 0];
+let qtScore = 0, qtActive = false, qtRound = 0;
+let qtQueue = [], qtCurrent = null, qtBarInterval = null;
+const QT_TIME = 3000;
+const QT_ROUNDS = 8;
+
+/* ══════════════════════════════════════
+   ★ SPEAK — 自然な英語音声を明示選択 ★
+   ユニクロ版と同じ rate/pitch ＋
+   getVoices() で怖くない声を優先指定
+══════════════════════════════════════ */
+let _cachedVoices = [];
+
+function _loadVoices() {
+  const v = window.speechSynthesis.getVoices();
+  if (v.length) _cachedVoices = v;
+}
+
+if (window.speechSynthesis) {
+  _loadVoices();
+  window.speechSynthesis.onvoiceschanged = _loadVoices;
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang  = 'en-US';
+  u.rate  = 0.85;   // ユニクロ版と同じ
+  u.pitch = 1;      // ユニクロ版と同じ
+
+  // 自然な声を優先順位順に選ぶ
+  const preferred = [
+    'Samantha','Karen','Moira','Tessa',          // Mac / iOS
+    'Google US English','Google UK English Female', // Chrome
+    'Microsoft Zira','Microsoft Jenny','Microsoft Aria', // Edge / Windows
+  ];
+  const voices = _cachedVoices.length
+    ? _cachedVoices
+    : window.speechSynthesis.getVoices();
+
+  let picked = null;
+  for (const name of preferred) {
+    picked = voices.find(v => v.name.includes(name) && v.lang.startsWith('en'));
+    if (picked) break;
+  }
+  // 上記になければ en-US の最初の音声
+  if (!picked) picked = voices.find(v => v.lang === 'en-US')
+                     || voices.find(v => v.lang.startsWith('en'));
+  if (picked) u.voice = picked;
+
+  window.speechSynthesis.speak(u);
+}
+
+/* ── NAV ── */
+function navigate(dir) {
+  const next = currentSlide + dir;
+  if (next < 1 || next > TOTAL_SLIDES) return;
+  document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+  currentSlide = next;
+  document.getElementById(`slide-${currentSlide}`).classList.add('active');
+  updateTopBar(); updateDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goToSlide(n) {
+  document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+  currentSlide = n;
+  document.getElementById(`slide-${currentSlide}`).classList.add('active');
+  updateTopBar(); updateDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function updateTopBar() {
+  document.getElementById('slide-counter').textContent = `${currentSlide} / ${TOTAL_SLIDES}`;
+  document.getElementById('progress-bar').style.width = `${(currentSlide / TOTAL_SLIDES) * 100}%`;
+  if (currentSlide === 16) updateFinalBadgeCount();
+}
+function updateDots() {
+  document.querySelectorAll('.nav-dot').forEach((d, i) =>
+    d.classList.toggle('active', i + 1 === currentSlide));
+}
+
+/* ── BADGES ── */
+function earnBadge(idx) {
+  if (badges[idx]) return;
+  badges[idx] = true;
+  const el = document.getElementById(`badge-${idx}`);
+  if (el) el.classList.add('earned');
+  launchConfetti();
+}
+function updateFinalBadgeCount() {
+  const el = document.getElementById('final-badge-count');
+  if (el) el.textContent = `You earned ${badges.filter(Boolean).length} / 7 badges today! 🏅`;
+}
+
+/* ── CONFETTI ── */
+function launchConfetti(count = 60) {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#9B59B6','#3498DB','#E91E8C','#F1C40F','#2ECC71','#E67E22','#fff'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+/* ── VOCAB S4 ── */
+function buildVocabS4() {
+  const grid = document.getElementById('vocab-grid-4');
+  if (!grid || grid.children.length) return;
+  VOCAB.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'vocab-card';
+    d.innerHTML = `<div class="vocab-emoji">${v.emoji}</div><div class="vocab-en">${v.en}</div><div class="vocab-ja">${v.ja}</div>`;
+    d.onclick = () => { speak(v.en); d.classList.toggle('active'); };
+    grid.appendChild(d);
+  });
+}
+
+/* ── LISTEN S5 ── */
+function buildListen() {
+  const list = document.getElementById('listen-list');
+  if (!list || list.children.length) return;
+  LISTEN_ITEMS.forEach((item, i) => {
+    listenState[i] = false;
+    const d = document.createElement('div');
+    d.className = 'listen-item';
+    d.innerHTML = `<div class="listen-icon">${item.emoji}</div><div><div class="listen-en">${item.en}</div><div class="listen-ja">${item.ja}</div></div><div class="listen-check">✅</div>`;
+    d.onclick = () => { speak(item.en); listenState[i] = true; d.classList.add('played'); checkListenComplete(); };
+    list.appendChild(d);
+  });
+}
+function checkListenComplete() {
+  if (Object.values(listenState).every(Boolean)) {
+    const m = document.getElementById('listen-badge-msg');
+    if (m) m.textContent = '🎧 Great listening! Badge earned! / よく聴いたね！バッジゲット！';
+    earnBadge(0);
+  }
+}
+
+/* ── PHRASES S6 ── */
+function buildPhrases() {
+  const grid = document.getElementById('phrase-grid');
+  if (!grid || grid.children.length) return;
+  PHRASES.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'phrase-card';
+    d.innerHTML = `<div class="phrase-en">${p.en}</div><div class="phrase-ja">${p.ja}</div><div class="phrase-note">💡 ${p.note}</div>`;
+    d.onclick = () => speak(p.en);
+    grid.appendChild(d);
+  });
+}
+
+/* ── TYPING S7 ── */
+function buildTyping() {
+  const area = document.getElementById('typing-area');
+  if (!area || area.children.length) return;
+  TYPING_QS.forEach((q, i) => {
+    typingScores[i] = false;
+    const d = document.createElement('div');
+    d.className = 'typing-q';
+    d.innerHTML = `<div class="typing-q-text"><strong>Q${i+1}.</strong> ${q.q} <span style="color:var(--text-muted);font-size:0.8rem;">(ヒント: ${q.hint})</span></div><input class="typing-input" id="typing-input-${i}" type="text" placeholder="Type in English..."><div class="typing-feedback" id="typing-fb-${i}"></div><button class="typing-answer-btn" onclick="showTypingAnswer(${i})">答えを見る</button>`;
+    area.appendChild(d);
+    d.querySelector(`#typing-input-${i}`).addEventListener('input', e => checkTyping(i, q.a, e.target));
+  });
+}
+function checkTyping(i, answer, inp) {
+  const val = inp.value.trim().toLowerCase();
+  const fb  = document.getElementById(`typing-fb-${i}`);
+  if (val === answer.toLowerCase()) {
+    inp.classList.add('correct'); inp.classList.remove('wrong');
+    fb.textContent = '✅ Correct! / 正解！'; fb.style.color = 'var(--neon-green)';
+    typingScores[i] = true; updateTypingScore();
+  } else if (val.length >= answer.length) {
+    inp.classList.add('wrong'); inp.classList.remove('correct');
+    fb.textContent = '❌ Try again! / もう一回！'; fb.style.color = 'var(--neon-pink)';
+  } else { inp.classList.remove('correct','wrong'); fb.textContent = ''; }
+}
+function showTypingAnswer(i) {
+  const inp = document.getElementById(`typing-input-${i}`);
+  const fb  = document.getElementById(`typing-fb-${i}`);
+  inp.value = TYPING_QS[i].a; inp.classList.add('correct'); inp.classList.remove('wrong');
+  fb.textContent = `💡 Answer: ${TYPING_QS[i].a}`; fb.style.color = 'var(--neon-yellow)';
+}
+function updateTypingScore() {
+  const count = Object.values(typingScores).filter(Boolean).length;
+  const el = document.getElementById('typing-score');
+  if (el) el.textContent = `Score: ${count} / ${TYPING_QS.length}`;
+  if (count === TYPING_QS.length) earnBadge(1);
+}
+
+/* ── MATCH S8 ── */
+function buildMatch() {
+  const grid = document.getElementById('match-grid');
+  if (!grid || grid.children.length) return;
+  matchMatched = 0; matchFlipped = []; matchLock = false;
+  const cards = [];
+  MATCH_PAIRS.forEach((p, i) => {
+    cards.push({ pair: i, side: 'a', content: p.a });
+    cards.push({ pair: i, side: 'b', content: p.b });
+  });
+  cards.sort(() => Math.random() - 0.5);
+  cards.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'match-card';
+    d.dataset.pair = c.pair; d.dataset.side = c.side;
+    d.textContent = c.content;
+    d.style.fontSize = c.side === 'b' ? '0.72rem' : '1.6rem';
+    d.onclick = () => flipMatchCard(d);
+    grid.appendChild(d);
+  });
+}
+function flipMatchCard(card) {
+  if (matchLock || card.classList.contains('matched') || card.classList.contains('flipped')) return;
+  card.classList.add('flipped'); matchFlipped.push(card);
+  if (matchFlipped.length === 2) { matchLock = true; setTimeout(checkMatchPair, 700); }
+}
+function checkMatchPair() {
+  const [a, b] = matchFlipped;
+  if (a.dataset.pair === b.dataset.pair && a.dataset.side !== b.dataset.side) {
+    a.classList.add('matched'); b.classList.add('matched'); matchMatched++;
+    const st = document.getElementById('match-status');
+    if (matchMatched === MATCH_PAIRS.length) {
+      if (st) st.textContent = '🎉 All pairs found! / 全ペア見つけた！';
+      earnBadge(2);
+    } else if (st) st.textContent = `✅ ${matchMatched} / ${MATCH_PAIRS.length} pairs`;
+  } else { a.classList.remove('flipped'); b.classList.remove('flipped'); }
+  matchFlipped = []; matchLock = false;
+}
+
+/* ── ROLE PLAY ── */
+function buildRPScenes(containerId, scenes) {
+  const cont = document.getElementById(containerId);
+  if (!cont || cont.children.length) return;
+  scenes.forEach(scene => {
+    const wrap = document.createElement('div');
+    wrap.className = 'rp-scene';
+    let html = `<div class="rp-scene-title">🎬 ${scene.title}</div>`;
+    scene.lines.forEach(line => {
+      html += `<div class="rp-line" onclick="speak('${line.en.replace(/'/g,"\\'")}')"><div class="rp-speaker">${line.sp}</div><div class="rp-bubble"><div class="rp-en">${line.en}</div><div class="rp-ja">${line.ja}</div></div></div>`;
+    });
+    wrap.innerHTML = html; cont.appendChild(wrap);
+  });
+}
+
+/* ── WHO AM I S11 ── */
+function buildWAI() {
+  const cont = document.getElementById('wai-container');
+  if (!cont || cont.children.length) return;
+  WAI_QUESTIONS.forEach((q, qi) => {
+    const d = document.createElement('div');
+    d.className = 'wai-card';
+    const clueHTML = q.clues.map((c, ci) => `<li id="wai-clue-${qi}-${ci}">${ci+1}. ${c}</li>`).join('');
+    d.innerHTML = `<div style="font-weight:800;color:var(--neon-yellow);margin-bottom:8px;">❓ Question ${qi+1}</div><ul class="wai-clues" style="text-align:left;">${clueHTML}</ul><button class="wai-btn" onclick="showWAIClue(${qi})">Next Clue / 次のヒント</button><button class="wai-btn" onclick="revealWAI(${qi})" style="background:var(--neon-orange);">Answer / 答えを見る</button><div class="wai-answer" id="wai-answer-${qi}"></div>`;
+    cont.appendChild(d);
+    q.clues.forEach((_, ci) => {
+      const el = document.getElementById(`wai-clue-${qi}-${ci}`);
+      if (el) el.style.color = 'rgba(255,255,255,0.1)';
+    });
+  });
+}
+function showWAIClue(qi) {
+  const ci = waiCurrentClue[qi];
+  if (ci < WAI_QUESTIONS[qi].clues.length) {
+    const el = document.getElementById(`wai-clue-${qi}-${ci}`);
+    if (el) { el.style.color = 'var(--text-light)'; el.classList.add('visible'); }
+    waiCurrentClue[qi]++;
+  }
+}
+function revealWAI(qi) {
+  const el = document.getElementById(`wai-answer-${qi}`);
+  if (el) el.textContent = WAI_QUESTIONS[qi].answer;
+  WAI_QUESTIONS[qi].clues.forEach((_, ci) => {
+    const c = document.getElementById(`wai-clue-${qi}-${ci}`);
+    if (c) c.style.color = 'var(--text-light)';
+  });
+  waiCurrentClue[qi] = WAI_QUESTIONS[qi].clues.length;
+}
+
+/* ── SLOT S12 ── */
+function spinSlot() {
+  if (slotSpinning || slotDone >= slotTotal) return;
+  slotSpinning = true;
+  const btn = document.getElementById('slot-btn'); btn.disabled = true;
+  const reels = [
+    document.getElementById('reel-0'),
+    document.getElementById('reel-1'),
+    document.getElementById('reel-2'),
+  ];
+  reels.forEach(r => r.classList.add('spinning'));
+  let tick = 0;
+  const iv = setInterval(() => {
+    reels.forEach(r => r.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]);
+    if (++tick > 14) {
+      clearInterval(iv);
+      reels.forEach(r => r.classList.remove('spinning'));
+      const p = SLOT_PRICES[Math.floor(Math.random() * SLOT_PRICES.length)];
+      reels[0].textContent = p.emoji; reels[1].textContent = '💴'; reels[2].textContent = p.emoji;
+      const res = document.getElementById('slot-result');
+      if (res) res.innerHTML = `<span style="color:var(--neon-pink)">¥${p.price}</span><br>🇬🇧 <span style="color:var(--neon-yellow)">"It's ${p.en}!"</span><br>🇯🇵 <span style="color:var(--text-muted)">${p.ja}</span>`;
+      speak(`It's ${p.en}!`);
+      slotDone++;
+      const sd = document.getElementById('slot-score-display');
+      if (slotDone < slotTotal) {
+        setTimeout(() => { btn.disabled = false; slotSpinning = false; }, 1200);
+        if (sd) sd.textContent = `Spins: ${slotDone} / ${slotTotal}`;
+      } else {
+        slotSpinning = false;
+        if (sd) sd.textContent = '🎰 All done! Great job! / バッジゲット！';
+        earnBadge(5);
+      }
+    }
+  }, 80);
+}
+
+/* ── SCRAMBLE S13 ── */
+function buildScramble() {
+  const area = document.getElementById('scramble-area');
+  if (!area || area.children.length) return;
+  SCRAMBLE_WORDS.forEach((w, i) => {
+    scrambleScores[i] = false;
+    const scrambled = w.word.split('').sort(() => Math.random() - 0.5).join('').toUpperCase();
+    const d = document.createElement('div'); d.className = 'scramble-item';
+    d.innerHTML = `<div class="scramble-word">${scrambled}</div><div class="scramble-hint">💡 ${w.hint}</div><input class="scramble-input" id="sc-input-${i}" type="text" placeholder="Type the word..."><div class="scramble-fb" id="sc-fb-${i}"></div><button class="scramble-show-btn" onclick="showScrambleAnswer(${i})">答えを見る</button>`;
+    area.appendChild(d);
+    d.querySelector(`#sc-input-${i}`).addEventListener('input', e => checkScramble(i, w.word, e.target));
+  });
+}
+function checkScramble(i, answer, inp) {
+  const val = inp.value.trim().toLowerCase();
+  const fb  = document.getElementById(`sc-fb-${i}`);
+  if (val === answer.toLowerCase()) {
+    inp.classList.add('correct'); inp.classList.remove('wrong');
+    if (fb) { fb.textContent = '✅ Correct!'; fb.style.color = 'var(--neon-green)'; }
+    scrambleScores[i] = true; updateScrambleScore();
+  } else if (val.length >= answer.length) {
+    inp.classList.add('wrong'); inp.classList.remove('correct');
+    if (fb) { fb.textContent = '❌ Try again!'; fb.style.color = 'var(--neon-pink)'; }
+  } else { inp.classList.remove('correct','wrong'); if (fb) fb.textContent = ''; }
+}
+function showScrambleAnswer(i) {
+  const inp = document.getElementById(`sc-input-${i}`);
+  const fb  = document.getElementById(`sc-fb-${i}`);
+  if (inp) { inp.value = SCRAMBLE_WORDS[i].word; inp.classList.add('correct'); }
+  if (fb)  { fb.textContent = `💡 ${SCRAMBLE_WORDS[i].word}`; fb.style.color = 'var(--neon-yellow)'; }
+}
+function updateScrambleScore() {
+  const count = Object.values(scrambleScores).filter(Boolean).length;
+  const el = document.getElementById('scramble-score');
+  if (el) el.textContent = `Score: ${count} / ${SCRAMBLE_WORDS.length}`;
+  if (count === SCRAMBLE_WORDS.length) earnBadge(4);
+}
+
+/* ── QUICK TAP S14 ── */
+function startQuickTap() {
+  qtScore = 0; qtRound = 0; qtActive = true;
+  const btn = document.getElementById('qt-start-btn'); if (btn) btn.style.display = 'none';
+  document.getElementById('qt-score-display').textContent = 'Score: 0';
+  document.getElementById('qt-message').textContent = '';
+  qtQueue = [...QT_DATA].sort(() => Math.random() - 0.5).slice(0, QT_ROUNDS);
+  nextQTRound();
+}
+function nextQTRound() {
+  if (qtRound >= QT_ROUNDS) { endQuickTap(); return; }
+  qtCurrent = qtQueue[qtRound]; qtRound++;
+  document.getElementById('qt-question').textContent = `🎯 "${qtCurrent.word}"`;
+  const choices = document.getElementById('qt-choices'); choices.innerHTML = '';
+  const opts = [qtCurrent.emoji, ...qtCurrent.distractors].sort(() => Math.random() - 0.5);
+  opts.forEach(emoji => {
+    const b = document.createElement('button');
+    b.textContent = emoji;
+    b.style.cssText = 'font-size:2rem;width:64px;height:64px;background:var(--dark-card2);border:2px solid rgba(155,89,182,0.3);border-radius:12px;cursor:pointer;transition:all 0.15s;margin:4px;';
+    b.onclick = () => handleQTTap(emoji, b);
+    choices.appendChild(b);
+  });
+  const bar = document.getElementById('qt-timer-bar');
+  if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; }
+  clearInterval(qtBarInterval);
+  const startTime = Date.now();
+  qtBarInterval = setInterval(() => {
+    const pct = Math.max(0, 100 - ((Date.now() - startTime) / QT_TIME) * 100);
+    if (bar) bar.style.width = pct + '%';
+    if (pct <= 0) {
+      clearInterval(qtBarInterval);
+      const m = document.getElementById('qt-message');
+      if (m) { m.textContent = "⏰ Time's up!"; m.style.color = 'var(--neon-pink)'; }
+      setTimeout(nextQTRound, 700);
+    }
+  }, 50);
+}
+function handleQTTap(emoji, btn) {
+  if (!qtActive) return;
+  clearInterval(qtBarInterval);
+  const msg = document.getElementById('qt-message');
+  if (emoji === qtCurrent.emoji) {
+    qtScore++;
+    btn.style.background = 'rgba(46,204,113,0.3)'; btn.style.borderColor = 'var(--neon-green)';
+    if (msg) { msg.textContent = '✅ Correct!'; msg.style.color = 'var(--neon-green)'; }
+  } else {
+    btn.style.background = 'rgba(233,30,140,0.2)'; btn.style.borderColor = 'var(--neon-pink)';
+    if (msg) { msg.textContent = `❌ It was ${qtCurrent.emoji}`; msg.style.color = 'var(--neon-pink)'; }
+  }
+  document.getElementById('qt-score-display').textContent = `Score: ${qtScore}`;
+  setTimeout(nextQTRound, 800);
+}
+function endQuickTap() {
+  qtActive = false;
+  document.getElementById('qt-question').textContent = '';
+  document.getElementById('qt-choices').innerHTML = '';
+  const msg = document.getElementById('qt-message');
+  if (msg) { msg.textContent = `🎊 Final Score: ${qtScore} / ${QT_ROUNDS}`; msg.style.color = 'var(--neon-yellow)'; }
+  const bar = document.getElementById('qt-timer-bar'); if (bar) bar.style.width = '0%';
+  const btn = document.getElementById('qt-start-btn');
+  if (btn) { btn.style.display = 'inline-block'; btn.textContent = '🔄 Play Again'; }
+  if (qtScore >= Math.floor(QT_ROUNDS * 0.6)) earnBadge(6);
+}
+
+/* ── ANSWERS S15 ── */
+function buildAnswers() {
+  const area = document.getElementById('answers-area');
+  if (!area || area.children.length) return;
+  let html = '<div style="margin-bottom:20px;"><div style="font-weight:800;color:var(--neon-yellow);margin-bottom:10px;">⌨️ Typing Challenge Answers:</div>';
+  TYPING_QS.forEach((q, i) => {
+    html += `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.07);"><span style="color:var(--text-muted)">Q${i+1}. ${q.q}</span><br><span style="color:var(--neon-green);font-weight:800;">→ ${q.a}</span></div>`;
+  });
+  html += '</div><div><div style="font-weight:800;color:var(--neon-yellow);margin-bottom:10px;">🔤 Word Scramble Answers:</div>';
+  SCRAMBLE_WORDS.forEach(w => { html += `<span style="display:inline-block;background:rgba(155,89,182,0.25);color:#CE93D8;border:1px solid rgba(155,89,182,0.5);padding:4px 12px;border-radius:20px;font-size:0.78rem;font-weight:800;margin:3px;">${w.word}</span>`; });
+  html += '</div>';
+  area.innerHTML = html;
+}
+
+/* ── SUMMARY S16 ── */
+function buildSummary() {
+  const grid = document.getElementById('sum-grid');
+  if (!grid || grid.children.length) return;
+  SUM_ITEMS.forEach(item => {
+    const d = document.createElement('div'); d.className = 'sum-card';
+    d.innerHTML = `<div class="sum-en">${item.en}</div><div class="sum-ja">${item.ja}</div>`;
+    d.onclick = () => speak(item.en);
+    grid.appendChild(d);
+  });
+}
+
+/* ── SCRIPT PANEL ── */
+function buildScriptPanel() {
+  const cont = document.getElementById('script-content');
+  if (!cont) return;
+  cont.innerHTML = '<div style="font-weight:800;color:var(--neon-orange);margin-bottom:12px;">📋 Teacher Scripts</div>';
+  SCRIPTS.forEach(s => {
+    const d = document.createElement('div'); d.className = 'script-item';
+    d.innerHTML = `<div class="script-slide-num">Slide ${s.slide}</div><div class="script-text">${s.text}</div>`;
+    cont.appendChild(d);
+  });
+}
+function toggleScript() { document.getElementById('script-panel').classList.toggle('open'); }
+
+/* ── NAV DOTS ── */
+function buildDots() {
+  const wrap = document.getElementById('nav-dots');
+  for (let i = 1; i <= TOTAL_SLIDES; i++) {
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goToSlide(i);
+    wrap.appendChild(d);
+  }
+}
+
+/* ── RP BADGE ── */
+function setupRPBadge() {
+  let clicks = 0;
+  document.addEventListener('click', e => {
+    if (e.target.closest('.rp-line')) {
+      clicks++;
+      if (clicks >= 5 && !badges[3]) earnBadge(3);
+    }
+  });
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  buildDots();
+  buildVocabS4();
+  buildListen();
+  buildPhrases();
+  buildTyping();
+  buildMatch();
+  buildRPScenes('rp-scenes',   RP_SCENES_1);
+  buildRPScenes('rp-scenes-2', RP_SCENES_2);
+  buildWAI();
+  buildScramble();
+  buildAnswers();
+  buildSummary();
+  buildScriptPanel();
+  setupRPBadge();
+  updateTopBar();
+});
+</script>
+</body>
+</html>
